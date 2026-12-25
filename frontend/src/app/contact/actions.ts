@@ -54,6 +54,8 @@ export async function submitContact(
         values: { name: "", email: "", phone: "", message: "" },
       };
     }
+    // Log the status only: the response body may echo personal data.
+    console.error("Contact request rejected with status", response.status);
     return { status: response.status === 422 ? "invalid" : "error", values };
   } catch (error) {
     console.error("Contact request failed", error);

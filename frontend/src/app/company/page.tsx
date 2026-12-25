@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 
 import { offices } from "@/lib/site";
 
-export const metadata: Metadata = { title: "La empresa" };
+export const metadata: Metadata = {
+  title: "La empresa",
+  description:
+    "Conozca Euro Asesores: direcciones y teléfonos de nuestras oficinas en Vigo y Porriño (Pontevedra).",
+};
 
 export default function CompanyPage() {
   return (

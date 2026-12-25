@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 
 import { company } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Política de privacidad" };
+export const metadata: Metadata = {
+  title: "Política de privacidad",
+  description:
+    "Política de privacidad de Euro Asesores: responsable del tratamiento de los datos personales y datos de contacto.",
+};
 
 // TODO: add the final legal text once the client approves it.
 export default function PrivacyPage() {
