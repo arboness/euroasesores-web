@@ -6,11 +6,11 @@ export type ContactValues = Readonly<{
   privacyAccepted: boolean;
 }>;
 export type ContactField = keyof ContactValues;
-export type ContactStatus = "idle" | "success" | "invalid" | "error";
+export type ContactStatus = "idle" | "success" | "invalid" | "error" | "demo";
 export type ContactState = Readonly<{
   status: ContactStatus;
   values: ContactValues;
-  // Fields rejected by the API, in the order of the form.
+  // Fields rejected by the server, in the order of the form.
   invalidFields: readonly ContactField[];
 }>;
 

@@ -162,3 +162,35 @@ test("keeps the values and logs the failure when the API is unreachable", async 
   assert.match(loggedText(), /fetch failed/);
   assertNoPersonalDataLogged();
 });
+
+for (const backendUrl of [undefined, "", "   "]) {
+  const label = backendUrl === undefined ? "missing" : JSON.stringify(backendUrl);
+
+  function setBackendUrl(): void {
+    // Assigning undefined would store the text "undefined".
+    if (backendUrl === undefined) delete process.env.BACKEND_URL;
+    else process.env.BACKEND_URL = backendUrl;
+  }
+
+  test(`answers a valid contact as a demo when BACKEND_URL is ${label}`, async () => {
+    setBackendUrl();
+    assert.deepEqual(await submit(validFields), {
+      status: "demo",
+      values: validValues,
+      invalidFields: [],
+    });
+    assert.equal(fetchMock.mock.callCount(), 0);
+    assert.equal(logMock.mock.callCount(), 0);
+  });
+
+  test(`names the invalid fields when BACKEND_URL is ${label}`, async () => {
+    setBackendUrl();
+    assert.deepEqual(await submit({ ...validTexts, name: " ", email: "ana" }), {
+      status: "invalid",
+      values: { ...validTexts, name: "", email: "ana", privacyAccepted: false },
+      invalidFields: ["name", "email", "privacyAccepted"],
+    });
+    assert.equal(fetchMock.mock.callCount(), 0);
+    assert.equal(logMock.mock.callCount(), 0);
+  });
+}

@@ -1,12 +1,13 @@
 "use server";
 
-// Relative import with extension: Node runs this file directly in the tests.
+// Relative imports with extension: Node runs this file directly in the tests.
 import {
   initialContactState,
   readContactValues,
   type ContactField,
   type ContactState,
 } from "./contact-state.ts";
+import { findInvalidFields } from "./contact-validation.ts";
 
 // Mirrors ContactRequest in backend/schemas.py.
 type ContactRequest = Readonly<{
@@ -47,6 +48,13 @@ export async function submitContact(
   formData: FormData,
 ): Promise<ContactState> {
   const values = readContactValues(formData);
+  const backendUrl = process.env.BACKEND_URL;
+  // Demo deployment without the API: check the fields, but never pretend to send them.
+  if (backendUrl === undefined || backendUrl.trim() === "") {
+    const invalidFields = findInvalidFields(values);
+    return { status: invalidFields.length > 0 ? "invalid" : "demo", values, invalidFields };
+  }
+
   const contact: ContactRequest = {
     name: values.name,
     email: values.email,
@@ -56,7 +64,6 @@ export async function submitContact(
   };
 
   try {
-    const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
     const response = await fetch(`${backendUrl}/api/contacts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -31,6 +31,7 @@ const statusMessages: Readonly<Record<ContactStatus, string>> = {
   success: "Hemos recibido su consulta. Nos pondremos en contacto con usted.",
   invalid: "Revise los datos del formulario.",
   error: "No se ha podido enviar la consulta. Inténtelo de nuevo más tarde.",
+  demo: "Formulario en pruebas: todavía no se envían mensajes",
 };
 
 const fieldErrors: Readonly<Record<ContactField, string>> = {
