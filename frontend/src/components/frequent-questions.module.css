@@ -1,0 +1,75 @@
+.item {
+  border-top: var(--line-width) solid var(--color-line);
+}
+
+.item:last-child {
+  border-bottom: var(--line-width) solid var(--color-line);
+}
+
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  padding-block: var(--space-lg);
+  cursor: pointer;
+  list-style: none;
+}
+
+/* The usual gap would draw the outline over the answer. */
+.question:focus-visible {
+  outline-offset: 0;
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.question h3 {
+  font-size: var(--text-lead);
+  text-decoration: underline transparent var(--line-width);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--duration-fast) var(--easing);
+}
+
+.question:hover h3 {
+  text-decoration-color: currentcolor;
+}
+
+/* Chevron drawn with two borders. */
+.question::after {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: var(--space-2xs);
+  border: solid var(--color-navy);
+  border-width: 0 1.5px 1.5px 0;
+  content: "";
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform var(--duration-slow) var(--easing);
+}
+
+.item[open] .question::after {
+  transform: translateY(25%) rotate(225deg);
+}
+
+.answer {
+  display: grid;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-xl);
+}
+
+.answer ul {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.item[open] .answer {
+  animation: unfold var(--duration-slow) var(--easing);
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 100%);
+    opacity: 0;
+  }
+}

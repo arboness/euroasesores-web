@@ -1,0 +1,54 @@
+.bar {
+  display: none;
+}
+
+@media screen and (max-width: 47.99rem) {
+  .bar {
+    position: fixed;
+    z-index: 9;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-sm);
+    height: var(--height-contact-bar);
+    padding: var(--space-sm) var(--space-gutter) 0;
+    border-top: var(--line-width) solid var(--color-line);
+    background: var(--color-white);
+    transition:
+      transform var(--duration-slow) var(--easing),
+      visibility var(--duration-slow);
+  }
+
+  .bar > a {
+    min-height: var(--height-control-small);
+    padding-inline: var(--space-md);
+  }
+
+  /* Out of the way, also of the keyboard, while the form is being filled in. */
+  .bar[data-hidden="true"],
+  :root:has([data-contact-form] :focus) .bar {
+    visibility: hidden;
+    transform: translateY(100%);
+  }
+}
+
+.call {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  border: var(--line-width) solid var(--color-navy);
+  border-radius: var(--radius-control);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.icon {
+  width: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}

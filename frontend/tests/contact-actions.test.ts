@@ -2,12 +2,9 @@ import assert from "node:assert/strict";
 import { beforeEach, mock, test } from "node:test";
 import { inspect } from "node:util";
 
-import { submitContact, type ContactState } from "../src/app/contact/actions.ts";
+import { submitContact } from "../src/app/contact/actions.ts";
+import { initialContactState, type ContactState } from "../src/app/contact/contact-state.ts";
 
-const initialState: ContactState = {
-  status: "idle",
-  values: { name: "", email: "", phone: "", message: "" },
-};
 const validFields = {
   name: "Ana Pérez",
   email: "ana@example.com",
@@ -15,7 +12,8 @@ const validFields = {
   message: "Necesito asesoramiento fiscal.",
   privacyAccepted: "on",
 };
-const { privacyAccepted: _privacyAccepted, ...validValues } = validFields;
+const { privacyAccepted: _privacyAccepted, ...validTexts } = validFields;
+const validValues = { ...validTexts, privacyAccepted: true };
 
 const fetchMock = mock.method(globalThis, "fetch");
 const logMock = mock.method(console, "error");
@@ -25,14 +23,17 @@ function submit(fields: Readonly<Record<string, string>>): Promise<ContactState>
   for (const [field, value] of Object.entries(fields)) {
     formData.set(field, value);
   }
-  return submitContact(initialState, formData);
+  return submitContact(initialContactState, formData);
 }
 
-// The body echoes the contact, as FastAPI does on a 422, to detect if it is logged.
-function respondWith(status: number): void {
-  fetchMock.mock.mockImplementation(
-    async () => new Response(JSON.stringify(validValues), { status }),
-  );
+// The default body echoes the contact, as FastAPI does on a 422, to detect if it is logged.
+function respondWith(status: number, body: string = JSON.stringify(validTexts)): void {
+  fetchMock.mock.mockImplementation(async () => new Response(body, { status }));
+}
+
+// Same shape as a FastAPI validation error, including the rejected input.
+function validationError(...loc: readonly unknown[]) {
+  return { type: "value_error", loc, msg: validTexts.message, input: validTexts };
 }
 
 function sentBody(): Record<string, unknown> {
@@ -49,7 +50,7 @@ function loggedText(): string {
 }
 
 function assertNoPersonalDataLogged(): void {
-  for (const value of Object.values(validValues)) {
+  for (const value of Object.values(validTexts)) {
     assert.ok(!loggedText().includes(value));
   }
 }
@@ -65,19 +66,26 @@ beforeEach(() => {
 test("sends the contact to the API and clears the form", async () => {
   assert.deepEqual(await submit(validFields), {
     status: "success",
-    values: initialState.values,
+    values: initialContactState.values,
+    invalidFields: [],
   });
   const [url, options] = fetchMock.mock.calls[0]?.arguments ?? [];
   assert.equal(url, "http://backend.test/api/contacts");
   assert.equal(options?.method, "POST");
   assert.equal(new Headers(options?.headers).get("Content-Type"), "application/json");
-  assert.deepEqual(sentBody(), { ...validValues, privacy_accepted: true });
+  assert.deepEqual(sentBody(), { ...validTexts, privacy_accepted: true });
   assert.equal(logMock.mock.callCount(), 0);
 });
 
 test("sends privacy_accepted as false when the box is not checked", async () => {
-  await submit(validValues);
+  await submit(validTexts);
   assert.equal(sentBody().privacy_accepted, false);
+});
+
+test("keeps the privacy box as the visitor left it after an error", async () => {
+  respondWith(500);
+  assert.equal((await submit(validFields)).values.privacyAccepted, true);
+  assert.equal((await submit(validTexts)).values.privacyAccepted, false);
 });
 
 test("sends an empty phone as null", async () => {
@@ -97,9 +105,48 @@ for (const [httpStatus, status] of [
 ] as const) {
   test(`keeps the values and logs only the status on a ${httpStatus}`, async () => {
     respondWith(httpStatus);
-    assert.deepEqual(await submit(validFields), { status, values: validValues });
+    assert.deepEqual(await submit(validFields), {
+      status,
+      values: validValues,
+      invalidFields: [],
+    });
     assert.match(loggedText(), new RegExp(String(httpStatus)));
     assertNoPersonalDataLogged();
+  });
+}
+
+test("names the fields rejected by the API and nothing else of the response", async () => {
+  const detail = [
+    validationError("body", "privacy_accepted"),
+    validationError("body", "email"),
+    validationError("body", "email"),
+    validationError("body", "unknown"),
+    validationError("query", "name"),
+  ];
+  respondWith(422, JSON.stringify({ detail }));
+  assert.deepEqual(await submit(validFields), {
+    status: "invalid",
+    values: validValues,
+    invalidFields: ["email", "privacyAccepted"],
+  });
+  assertNoPersonalDataLogged();
+});
+
+for (const body of [
+  "<html>",
+  "",
+  "null",
+  "[]",
+  '{"detail":"error"}',
+  '{"detail":[null,1,{},{"loc":"body"},{"loc":[]},{"loc":["body",{}]}]}',
+]) {
+  test(`tolerates an unexpected 422 body: ${body || "(empty)"}`, async () => {
+    respondWith(422, body);
+    assert.deepEqual(await submit(validFields), {
+      status: "invalid",
+      values: validValues,
+      invalidFields: [],
+    });
   });
 }
 
@@ -107,7 +154,11 @@ test("keeps the values and logs the failure when the API is unreachable", async 
   fetchMock.mock.mockImplementation(async () => {
     throw new TypeError("fetch failed");
   });
-  assert.deepEqual(await submit(validFields), { status: "error", values: validValues });
+  assert.deepEqual(await submit(validFields), {
+    status: "error",
+    values: validValues,
+    invalidFields: [],
+  });
   assert.match(loggedText(), /fetch failed/);
   assertNoPersonalDataLogged();
 });

@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { Notice } from "@/components/notice";
+
 type ErrorPageProps = Readonly<{ error: unknown; retry: () => void }>;
 
 export default function ErrorPage({ error, retry }: ErrorPageProps) {
@@ -10,10 +12,11 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <>
-      <h1>Ha ocurrido un error</h1>
-      <p>No hemos podido mostrar esta página. Inténtelo de nuevo.</p>
-      <button type="button" onClick={() => retry()}>Reintentar</button>
-    </>
+    <Notice
+      title="Ha ocurrido un error"
+      text="No hemos podido mostrar esta página. Inténtelo de nuevo."
+    >
+      <button type="button" className="button" onClick={() => retry()}>Reintentar</button>
+    </Notice>
   );
 }

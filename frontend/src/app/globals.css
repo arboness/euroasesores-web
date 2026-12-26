@@ -1,0 +1,382 @@
+/* Design tokens: every colour, font, radius and space of the website is set here. */
+:root {
+  color-scheme: light;
+
+  /* Colours: white and off-white dominate, then the greys; navy is kept for the logo,
+     headings, buttons, links, icons, the navy bands and the footer. */
+  --color-white: #ffffff;
+  --color-mist: #f7f8fa;
+  --color-fog: #eceef2;
+  --color-line: #dcdfe6;
+  --color-line-strong: #7d8494;
+  --color-slate: #565d6d;
+  --color-ink: #363b47;
+  --color-navy: #0e1752;
+  --color-error: #b3261e;
+
+  /* Navy bands */
+  --color-on-navy: #c5cae0;
+  --color-line-on-navy: rgb(255 255 255 / 0.2);
+
+  /* Colours by use: the class "navy" changes them for the blocks on a navy background. */
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-slate);
+  /* Headings, links, icons and focus. */
+  --color-accent: var(--color-navy);
+  --color-rule: var(--color-line);
+  --color-rule-strong: var(--color-line-strong);
+  --color-button: var(--color-navy);
+  --color-button-text: var(--color-white);
+
+  --shadow-soft: 0 1px 2px rgb(14 23 82 / 0.04), 0 6px 20px rgb(14 23 82 / 0.05);
+  --shadow-raised: 0 2px 4px rgb(14 23 82 / 0.04), 0 16px 36px rgb(14 23 82 / 0.1);
+
+  /* Typography */
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-hanken), system-ui, "Segoe UI", sans-serif;
+  --text-display: clamp(2.75rem, 1.5rem + 5vw, 6.25rem);
+  --text-title: clamp(2.375rem, 1.6rem + 3.2vw, 4.5rem);
+  --text-heading: clamp(1.875rem, 1.4rem + 1.9vw, 3.125rem);
+  --text-subheading: clamp(1.5rem, 1.3rem + 0.85vw, 2.125rem);
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.9375rem;
+  --weight-serif: 380;
+  --weight-strong: 600;
+  --leading-tight: 1.04;
+  --leading-snug: 1.2;
+  --leading-body: 1.6;
+  --tracking-tight: -0.022em;
+
+  /* Spacing */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-section: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --space-gutter: max(
+    clamp(1.25rem, 5vw, 4.5rem),
+    env(safe-area-inset-left),
+    env(safe-area-inset-right)
+  );
+
+  /* Sizes and shapes */
+  --width-container: 82rem;
+  --width-prose: 38rem;
+  --height-header: 5rem;
+  --height-header-compact: 3.75rem;
+  /* Bar at the bottom of small screens: 0 where it is not shown. */
+  --height-contact-bar: 0px;
+  --height-control: 3.25rem;
+  --height-control-small: 2.75rem;
+  --radius-control: 2px;
+  --radius-card: 4px;
+  --line-width: 1px;
+  --focus-width: 3px;
+
+  /* Motion */
+  --duration-fast: 200ms;
+  --duration-slow: 360ms;
+  --easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block: calc(var(--height-header) + var(--space-lg))
+    calc(var(--height-contact-bar) + var(--space-lg));
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--color-white);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-serif);
+  font-weight: var(--weight-serif);
+  font-optical-sizing: auto;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-title);
+}
+
+h2 {
+  font-size: var(--text-heading);
+}
+
+h3 {
+  font-size: var(--text-subheading);
+  line-height: var(--leading-snug);
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+address {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+address {
+  font-style: normal;
+}
+
+p {
+  max-width: var(--width-prose);
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-rule-strong);
+  text-decoration-thickness: var(--line-width);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--duration-fast) var(--easing);
+}
+
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: var(--focus-width);
+}
+
+/* Shared blocks */
+.container {
+  width: 100%;
+  max-width: calc(var(--width-container) + 2 * var(--space-gutter));
+  margin-inline: auto;
+  padding-inline: var(--space-gutter);
+}
+
+.section {
+  padding-block: var(--space-section);
+}
+
+.surface {
+  background: var(--color-mist);
+}
+
+.navy {
+  --color-text: var(--color-white);
+  --color-text-muted: var(--color-on-navy);
+  --color-accent: var(--color-white);
+  --color-rule: var(--color-line-on-navy);
+  --color-rule-strong: var(--color-on-navy);
+  --color-button: var(--color-white);
+  --color-button-text: var(--color-navy);
+
+  background: var(--color-navy);
+  color: var(--color-text);
+}
+
+/* Heading on the left, content on the right. */
+.split {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font-size: var(--text-lead);
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.stack > * + * {
+  margin-top: var(--space-lg);
+}
+
+.ruled > li {
+  padding-block: var(--space-md);
+  border-top: var(--line-width) solid var(--color-rule);
+}
+
+.ruled > li:last-child {
+  border-bottom: var(--line-width) solid var(--color-rule);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--height-control);
+  padding: var(--space-xs) var(--space-lg);
+  border: var(--line-width) solid var(--color-button);
+  border-radius: var(--radius-control);
+  background: var(--color-button);
+  color: var(--color-button-text);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    color var(--duration-fast) var(--easing);
+}
+
+.button:hover {
+  background: var(--color-button-text);
+  color: var(--color-button);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-xl);
+}
+
+.action-link {
+  display: inline-block;
+  padding-block: var(--space-xs);
+  font-weight: var(--weight-strong);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: var(--space-sm);
+  left: var(--space-gutter);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-weight: var(--weight-strong);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Sections that appear on scroll. The mark is only set by JavaScript, once the observer
+   has answered, so the content is visible without it, when printing or if it fails. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+
+  [data-reveal="shown"] {
+    transition:
+      opacity var(--duration-slow) var(--easing),
+      transform var(--duration-slow) var(--easing);
+  }
+}
+
+/* Container whose right side reaches the edge of the window. */
+.bleed {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+/* Full-page message of the "not found" and error pages. */
+.notice {
+  display: grid;
+  align-content: center;
+  gap: var(--space-lg);
+  min-height: calc(100svh - var(--height-header));
+  padding-block: var(--space-2xl);
+}
+
+/* Answers that the client has not given yet. */
+.pending {
+  padding: 0.1em 0.5em;
+  border: var(--line-width) dashed var(--color-error);
+  color: var(--color-error);
+  font-weight: var(--weight-strong);
+}
+
+@media (max-width: 47.99rem) {
+  :root {
+    --height-contact-bar: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 60rem) {
+  .bleed {
+    padding-left: max(
+      var(--space-gutter),
+      calc((100% - var(--width-container)) / 2)
+    );
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-2xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

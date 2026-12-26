@@ -23,7 +23,8 @@ Entidades no residentes.
 Y por supuesto, tambien asesoramos a pequeñas y medianas empresas, autónomos y personas físicas."
 </div>
 
-
+Tienes disponible la API de Gemini mediante la variable de entorno GEMINI_API_KEY.
+Úsala solo cuando te lo pida. Nunca muestres su valor ni lo escribas en archivos.
 
 ## Reglas
 - Código en inglés: carpetas, archivos, funciones y variables. Solo los textos que ve el usuario van en español.

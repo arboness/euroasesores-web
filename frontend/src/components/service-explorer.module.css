@@ -1,0 +1,110 @@
+.selector {
+  display: grid;
+  gap: var(--space-md) var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--height-control-small);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--line-width) solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    border-color var(--duration-fast) var(--easing),
+    color var(--duration-fast) var(--easing);
+}
+
+.option:hover {
+  border-color: var(--color-navy);
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--color-navy);
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+
+/* The cross shows that pressing again removes the selection. */
+.clear {
+  display: none;
+  width: 0.75rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+/* On the narrowest screens it would push an option to another line and move the cards. */
+@media (min-width: 22.5rem) {
+  .option[aria-pressed="true"] .clear {
+    display: block;
+  }
+}
+
+/* The longest result, invisible, sets the height: the cards do not move when it changes. */
+.result {
+  display: grid;
+  max-width: none;
+  color: var(--color-slate);
+  font-size: var(--text-small);
+}
+
+.result::before {
+  content: attr(data-longest);
+  visibility: hidden;
+}
+
+.result::before,
+.result > * {
+  grid-area: 1 / 1;
+}
+
+/* An open detail fills a whole line after the last card of its row, so the neighbours
+   keep their place and size. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-md);
+}
+
+@media (min-width: 48rem) {
+  .option {
+    padding-inline: var(--space-lg);
+    font-size: inherit;
+  }
+
+  .selector {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .result {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The selector needs JavaScript; without it, each card shows its detail inside. */
+@media (scripting: none) {
+  .selector {
+    display: none;
+  }
+
+  .cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+  }
+}

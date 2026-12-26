@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
 
-import { company } from "@/lib/site";
+import { CompanyDetails } from "@/components/company-details";
+import { PageHeader } from "@/components/page-header";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Política de privacidad",
   description:
     "Política de privacidad de Euro Asesores: responsable del tratamiento de los datos personales y datos de contacto.",
-};
+  path: "/privacidad",
+});
 
 // TODO: add the final legal text once the client approves it.
 export default function PrivacyPage() {
   return (
     <>
-      <h1>Política de privacidad</h1>
-      <p>Responsable: {company.legalName}</p>
-      <p>CIF: {company.taxId}</p>
-      <p>Correo electrónico: {company.email}</p>
+      <PageHeader title="Política de privacidad" />
+      <CompanyDetails holderLabel="Responsable" />
     </>
   );
 }

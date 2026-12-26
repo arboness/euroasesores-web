@@ -1,0 +1,53 @@
+.timeline {
+  display: grid;
+}
+
+.timeline li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  padding: 0 0 var(--space-xl) var(--space-lg);
+  border-left: var(--line-width) solid var(--color-rule);
+}
+
+/* Mark of each year on the line. */
+.timeline li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--space-md);
+  height: var(--line-width);
+  background: var(--color-rule-strong);
+  content: "";
+}
+
+.year {
+  color: var(--color-accent);
+  font-family: var(--font-serif);
+  font-size: var(--text-heading);
+  font-variant-numeric: lining-nums;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+}
+
+@media (min-width: 60rem) {
+  .timeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .timeline li {
+    padding: var(--space-xl) var(--space-xl) 0 0;
+    border-top: var(--line-width) solid var(--color-rule);
+    border-left: 0;
+  }
+
+  .timeline li::before {
+    width: var(--line-width);
+    height: var(--space-md);
+  }
+
+  .year {
+    font-size: var(--text-title);
+  }
+}
