@@ -1,0 +1,14 @@
+.header {
+  display: grid;
+  gap: var(--space-lg);
+  padding-block: calc(var(--space-section) * 0.75) var(--space-2xl);
+}
+
+.icon {
+  width: 3.5rem;
+  color: var(--color-accent);
+}
+
+.title {
+  max-width: 17ch;
+}

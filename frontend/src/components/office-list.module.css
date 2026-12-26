@@ -1,0 +1,26 @@
+.offices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-xl);
+}
+
+.offices li {
+  padding-top: var(--space-lg);
+  border-top: var(--line-width) solid var(--color-line);
+}
+
+.offices address {
+  margin-top: var(--space-lg);
+}
+
+.links {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.phone {
+  font-size: var(--text-lead);
+  font-variant-numeric: tabular-nums;
+}

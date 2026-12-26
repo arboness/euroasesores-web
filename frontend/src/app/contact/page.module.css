@@ -1,0 +1,64 @@
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  object-position: 50% 80%;
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-2xl);
+  padding-block: var(--space-2xl) var(--space-section);
+}
+
+.title {
+  margin-bottom: var(--space-xl);
+  font-size: var(--text-subheading);
+}
+
+.details {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xl);
+}
+
+.details .title {
+  margin-bottom: 0;
+}
+
+.email {
+  display: inline-block;
+  margin-top: var(--space-xs);
+  font-size: var(--text-lead);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 60rem) {
+  /* The photo covers the right half up to the edge of the window. */
+  .intro {
+    position: relative;
+  }
+
+  .intro > :first-child {
+    align-content: center;
+    min-height: 27rem;
+    padding-right: calc(50% + var(--space-xl));
+  }
+
+  .photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-position: 80% 75%;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: calc(2 * var(--space-2xl));
+  }
+}

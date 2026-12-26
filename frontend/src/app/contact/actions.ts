@@ -1,5 +1,13 @@
 "use server";
 
+// Relative import with extension: Node runs this file directly in the tests.
+import {
+  initialContactState,
+  readContactValues,
+  type ContactField,
+  type ContactState,
+} from "./contact-state.ts";
+
 // Mirrors ContactRequest in backend/schemas.py.
 type ContactRequest = Readonly<{
   name: string;
@@ -9,35 +17,42 @@ type ContactRequest = Readonly<{
   privacy_accepted: boolean;
 }>;
 
-export type ContactStatus = "idle" | "success" | "invalid" | "error";
-export type ContactValues = Readonly<{
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-}>;
-export type ContactState = Readonly<{ status: ContactStatus; values: ContactValues }>;
+// In the order of the form.
+const requestFields: readonly (readonly [keyof ContactRequest, ContactField])[] = [
+  ["name", "name"],
+  ["email", "email"],
+  ["phone", "phone"],
+  ["message", "message"],
+  ["privacy_accepted", "privacyAccepted"],
+];
 
-function readText(formData: FormData, field: keyof ContactValues): string {
-  const value = formData.get(field);
-  return typeof value === "string" ? value.trim() : "";
+// Reads only `loc` from each FastAPI validation error: the rest echoes personal data.
+async function readInvalidFields(response: Response): Promise<ContactField[]> {
+  const body: unknown = await response.json().catch(() => null);
+  if (typeof body !== "object" || body === null || !("detail" in body)) return [];
+  if (!Array.isArray(body.detail)) return [];
+
+  const rejected = new Set<unknown>();
+  for (const item of body.detail as unknown[]) {
+    if (typeof item !== "object" || item === null || !("loc" in item)) continue;
+    if (Array.isArray(item.loc) && item.loc[0] === "body") rejected.add(item.loc[1]);
+  }
+  return requestFields
+    .filter(([requestField]) => rejected.has(requestField))
+    .map(([, field]) => field);
 }
 
 export async function submitContact(
   _previousState: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
-  const values: ContactValues = {
-    name: readText(formData, "name"),
-    email: readText(formData, "email"),
-    phone: readText(formData, "phone"),
-    // Browsers submit line breaks as CRLF, which would count twice towards maxLength.
-    message: readText(formData, "message").replaceAll("\r\n", "\n"),
-  };
+  const values = readContactValues(formData);
   const contact: ContactRequest = {
-    ...values,
+    name: values.name,
+    email: values.email,
     phone: values.phone === "" ? null : values.phone,
-    privacy_accepted: formData.get("privacyAccepted") === "on",
+    message: values.message,
+    privacy_accepted: values.privacyAccepted,
   };
 
   try {
@@ -48,17 +63,16 @@ export async function submitContact(
       body: JSON.stringify(contact),
       signal: AbortSignal.timeout(10_000),
     });
-    if (response.ok) {
-      return {
-        status: "success",
-        values: { name: "", email: "", phone: "", message: "" },
-      };
-    }
+    if (response.ok) return { ...initialContactState, status: "success" };
+
     // Log the status only: the response body may echo personal data.
     console.error("Contact request rejected with status", response.status);
-    return { status: response.status === 422 ? "invalid" : "error", values };
+    if (response.status === 422) {
+      return { status: "invalid", values, invalidFields: await readInvalidFields(response) };
+    }
+    return { status: "error", values, invalidFields: [] };
   } catch (error) {
     console.error("Contact request failed", error);
-    return { status: "error", values };
+    return { status: "error", values, invalidFields: [] };
   }
 }
