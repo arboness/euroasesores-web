@@ -23,3 +23,13 @@ npm test
 npm run typecheck
 npm run build
 ```
+
+## Despliegue en Render
+
+`render.yaml` define los dos servicios: la web, pública, y la API, privada y con un disco para la base de datos.
+
+1. Sube `render.yaml` a `main`.
+2. En Render: New > Blueprint, y elige este repositorio.
+3. Revisa el coste de los planes y pulsa «Deploy Blueprint».
+
+No quites el disco de `euroasesores-api`: contiene las consultas recibidas.

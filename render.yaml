@@ -1,0 +1,50 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  # Private: the API has no authentication and stores personal data.
+  - type: pserv
+    name: euroasesores-api
+    runtime: python
+    region: frankfurt
+    plan: starter
+    branch: main
+    buildCommand: uv sync --locked --no-dev
+    startCommand: uv run --no-sync uvicorn backend.main:create_app --factory --host 0.0.0.0 --port $PORT
+    buildFilter:
+      paths:
+        - backend/**
+        - pyproject.toml
+        - uv.lock
+        - .python-version
+    # Without this disk, every deploy would delete the contacts.
+    disk:
+      name: contacts
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DATABASE_PATH
+        value: /var/data/contacts.db
+      - key: UV_VERSION
+        value: "0.12.9"
+
+  - type: web
+    name: euroasesores-web
+    runtime: node
+    region: frankfurt
+    plan: starter
+    branch: main
+    rootDir: frontend
+    # The build needs TypeScript, which is a dev dependency.
+    buildCommand: npm ci --include=dev && npm run build
+    # Render provides the private address without the protocol.
+    startCommand: BACKEND_URL=http://$BACKEND_HOSTPORT npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: BACKEND_HOSTPORT
+        fromService:
+          type: pserv
+          name: euroasesores-api
+          property: hostport
