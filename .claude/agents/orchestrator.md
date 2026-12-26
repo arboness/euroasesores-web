@@ -11,7 +11,7 @@ description: Jefe del equipo. Úsalo como agente principal con "claude --agent o
 # Explore es el explorador que ya trae Claude Code: no hace falta crear otro.
 # Read, Grep y Glob le dejan comprobar cosas, pero no tiene Edit, Write ni
 # Bash: el orquestador decide y reparte, no programa.
-tools: Agent(Explore, implementer, tester, reviewer), Read, Grep, Glob
+tools: Agent(Explore, implementer, tester, reviewer, ui-designer), Read, Grep, Glob
 
 # El modelo caro, para la parte que más importa: entender y planificar.
 model: opus
